@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## Version 120105.01
+
+- Added 12.1.5 support.
+
+NOTE: I chose to leave my coords widget as is as an alternative for those who need a bit more adjustability.
+
 ## Version 120100.01
 
 - Added 12.1.0 support.

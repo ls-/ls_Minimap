@@ -186,18 +186,17 @@ function addon.Minimap:Create()
 
 	MinimapCompassTexture:SetTexture(0)
 
-	MinimapCluster.BorderTop:SetWidth(0)
-	MinimapCluster.BorderTop:SetHeight(17)
+	MinimapCluster.ZoneTextButton.BorderTop:SetSize(0, 0)
+	MinimapCluster.ZoneTextButton.BorderTop:SetAllPoints()
 
 	MinimapCluster.Tracking:SetSize(18, 17)
+	MinimapCluster.Tracking:SetPoint("TOPRIGHT", MinimapCluster.ZoneTextButton, "TOPLEFT", -2, 0)
 	MinimapCluster.Tracking.Button:SetSize(14, 14)
 	MinimapCluster.Tracking.Button:ClearAllPoints()
 	MinimapCluster.Tracking.Button:SetPoint("TOPLEFT", 1, -1)
 
 	MinimapCluster.ZoneTextButton:SetSize(0, 16)
 	MinimapCluster.ZoneTextButton:ClearAllPoints()
-	MinimapCluster.ZoneTextButton:SetPoint("TOPLEFT", MinimapCluster.BorderTop, "TOPLEFT", 4, 0)
-	MinimapCluster.ZoneTextButton:SetPoint("TOPRIGHT", MinimapCluster.BorderTop, "TOPRIGHT", -48, 0)
 
 	MinimapZoneText:SetSize(0, 0)
 	MinimapZoneText:ClearAllPoints()
@@ -208,7 +207,7 @@ function addon.Minimap:Create()
 
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_TimeManager", function()
 		TimeManagerClockButton:ClearAllPoints()
-		TimeManagerClockButton:SetPoint("TOPRIGHT", MinimapCluster.BorderTop, "TOPRIGHT", -4, 0)
+		TimeManagerClockButton:SetPoint("TOPRIGHT", MinimapCluster.ZoneTextButton.BorderTop, "TOPRIGHT", -4, 0)
 
 		TimeManagerClockTicker:SetSize(0, 0)
 		TimeManagerClockTicker:ClearAllPoints()
@@ -220,7 +219,7 @@ function addon.Minimap:Create()
 		TimeManagerClockTicker:SetTextColor(1, 1, 1)
 
 		GameTimeFrame:ClearAllPoints()
-		GameTimeFrame:SetPoint("TOPLEFT", MinimapCluster.BorderTop, "TOPRIGHT", 4, 0)
+		GameTimeFrame:SetPoint("TOPLEFT", MinimapCluster.ZoneTextButton, "TOPRIGHT", 2, 0)
 	end)
 
 	for _, obj in next, {
@@ -292,14 +291,14 @@ function addon.Minimap:UpdateLayout(size, shape)
 	MinimapCluster.DifficultyFlag:UpdateTextures(size, shape)
 	MinimapCluster.DifficultyFlag:Update()
 
-	MinimapCluster.BorderTop:ClearAllPoints()
-	MinimapCluster.BorderTop:SetPoint("LEFT", MinimapCluster, "LEFT", 24, 0)
-	MinimapCluster.BorderTop:SetPoint("RIGHT", MinimapCluster, "RIGHT", -24, 0)
+	MinimapCluster.ZoneTextButton:ClearAllPoints()
+	MinimapCluster.ZoneTextButton:SetPoint("LEFT", MinimapCluster, "LEFT", 24, 0)
+	MinimapCluster.ZoneTextButton:SetPoint("RIGHT", MinimapCluster, "RIGHT", -24, 0)
 
 	if isHeaderUnderneath then
 		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, 8, true)
 
-		MinimapCluster.BorderTop:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 1)
+		MinimapCluster.ZoneTextButton:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 4)
 
 		MinimapCluster.IndicatorFrame:ClearAllPoints()
 		MinimapCluster.IndicatorFrame:SetPoint("BOTTOMLEFT", MinimapCluster.Tracking, "TOPLEFT", -1, 2)
@@ -308,7 +307,7 @@ function addon.Minimap:UpdateLayout(size, shape)
 	else
 		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, -8, true)
 
-		MinimapCluster.BorderTop:SetPoint("TOP", MinimapCluster, "TOP", 0, -1)
+		MinimapCluster.ZoneTextButton:SetPoint("TOP", MinimapCluster, "TOP", 0, -4)
 
 		MinimapCluster.IndicatorFrame:ClearAllPoints()
 		MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", MinimapCluster.Tracking, "BOTTOMLEFT", -1, -2)

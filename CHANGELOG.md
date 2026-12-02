@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 120107.01
+
+- Added 12.1.7 support.
+
 ## Version 120105.01
 
 - Added 12.1.5 support.

@@ -1,14 +1,50 @@
 local _, addon = ...
-local C, D, L = addon.C, addon.D, addon.L
+local C, D, L, LEM = addon.C, addon.D, addon.L, addon.LibEditMode
 
 -- Lua
 local _G = getfenv(0)
+local next = _G.next
 
 -- Mine
-local LEM = LibStub("LibEditMode-ls", true) or LibStub("LibEditMode")
+do
+	local DEFAULT_PRESET
+	local defaultIndex = 0
+
+	if C_EditMode.GetEditModeDefaultLayout then
+		defaultIndex = C_EditMode.GetEditModeDefaultLayout()
+	elseif Constants.EditModeLayoutConsts then
+		defaultIndex = Constants.EditModeLayoutConsts.EditModeDefaultLayout
+	end
+
+	for k, v in next, Enum.EditModePresetLayouts do
+		if v == defaultIndex then
+			DEFAULT_PRESET = k
+		end
+	end
+
+	function addon:GetActiveLayoutName()
+		return LEM:GetActiveLayoutName() or DEFAULT_PRESET
+	end
+end
+
+LEM:RegisterCallback("create", function(newLayoutName, _, sourceLayoutName)
+	if sourceLayoutName then
+		addon:CopyTable(C.db.profile.layouts[sourceLayoutName], C.db.profile.layouts[newLayoutName])
+	end
+end)
+
+LEM:RegisterCallback("delete", function(oldLayoutName)
+	C.db.profile.layouts[oldLayoutName] = nil
+end)
+
+LEM:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
+	addon:CopyTable(C.db.profile.layouts[oldLayoutName], C.db.profile.layouts[newLayoutName])
+
+	C.db.profile.layouts[oldLayoutName] = nil
+end)
 
 function addon:GetLayout()
-	return C.db.profile.layouts[LEM:GetActiveLayoutName() or "Modern"]
+	return C.db.profile.layouts[addon:GetActiveLayoutName()]
 end
 
 function addon:GetDefaultLayout()

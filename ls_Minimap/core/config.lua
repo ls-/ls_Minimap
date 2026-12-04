@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local C, D, L = addon.C, addon.D, addon.L
+local C, D, L, LEM = addon.C, addon.D, addon.L, addon.LibEditMode
 
 -- Lua
 local _G = getfenv(0)
@@ -9,8 +9,6 @@ local next = _G.next
 local s_format = _G.string.format
 
 -- Mine
-local LEM = LibStub("LibEditMode-ls", true) or LibStub("LibEditMode")
-
 -- move these elsehwere
 local CL_LINK = "https://github.com/ls-/ls_Minimap/blob/master/CHANGELOG.md"
 local CURSE_LINK = "https://www.curseforge.com/wow/addons/ls-minimap"
@@ -113,25 +111,10 @@ function addon:CreateEditModeConfig()
 	end
 
 	function addon:UpdateLayoutSettings()
-		layoutCallback(LEM:GetActiveLayoutName())
+		layoutCallback(addon:GetActiveLayoutName())
 	end
+
 	LEM:RegisterCallback("layout", layoutCallback)
-
-	LEM:RegisterCallback("create", function(newLayoutName, _, sourceLayoutName)
-		if sourceLayoutName then
-			addon:CopyTable(C.db.profile.layouts[sourceLayoutName], C.db.profile.layouts[newLayoutName])
-		end
-	end)
-
-	LEM:RegisterCallback("delete", function(oldLayoutName)
-		C.db.profile.layouts[oldLayoutName] = nil
-	end)
-
-	LEM:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
-		addon:CopyTable(C.db.profile.layouts[oldLayoutName], C.db.profile.layouts[newLayoutName])
-
-		C.db.profile.layouts[oldLayoutName] = nil
-	end)
 
 	LEM:AddSystemSettings(Enum.EditModeSystem.Minimap, {
 		{

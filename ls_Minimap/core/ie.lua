@@ -7,6 +7,7 @@ local next = _G.next
 local s_lower = _G.string.lower
 local s_trim = _G.string.trim
 local t_insert = _G.table.insert
+local t_wipe = _G.table.wipe
 local tonumber = _G.tonumber
 local type = _G.type
 
@@ -21,10 +22,39 @@ do
 		local data = {}
 		if dataType == "profile" then
 			addon:CopyTable(C.db.profile, data)
+			addon:DiffTable(data, D.profile)
 
 			data.version = nil
 
-			addon:DiffTable(data, D.profile)
+			-- only export the current layout
+			if data.layouts and next(data.layouts) then
+				local layoutName = addon:GetActiveLayoutName()
+				if layoutName then
+					for name in next, data.layouts do
+						if name ~= layoutName then
+							data.layouts[name] = nil
+						end
+					end
+				end
+			end
+		elseif dataType == "layout" then
+			data.layouts = {}
+
+			addon:CopyTable(C.db.profile.layouts, data.layouts)
+			addon:DiffTable(data.layouts, D.profile.layouts)
+
+			if next(data.layouts) then
+				local layoutName = addon:GetActiveLayoutName()
+				if layoutName then
+					for name in next, data.layouts do
+						if name ~= layoutName then
+							data.layouts[name] = nil
+						end
+					end
+				end
+			else
+				data.layouts = nil
+			end
 		end
 
 		if not next(data) then return end
@@ -42,7 +72,7 @@ do
 	end
 
 	function addon:Import(data, isNew, newName)
-		local dataType, version, encoded = data:match(IMPORT_PATTERN)
+		local dataType, version, encoded = self:ParseImportString(data)
 		if not (dataType or version or encoded) then return end
 
 		local decoded = C_EncodingUtil.DecodeBase64(encoded)
@@ -64,16 +94,52 @@ do
 			if not isNew then
 				C.db:DeleteProfile("TEMP_PROFILE", true)
 
+				-- import it with the active layout's name
+				if data.layouts then
+					local _, layout = next(data.layouts)
+					if layout then
+						t_wipe(data.layouts)
+
+						data.layouts[addon:GetActiveLayoutName()] = layout
+					end
+				end
+
 				C.db.profiles["TEMP_PROFILE"] = data
 
 				C.db:CopyProfile("TEMP_PROFILE")
 				C.db:DeleteProfile("TEMP_PROFILE")
 			elseif newName then
+				if data.layouts then
+					local _, layout = next(data.layouts)
+					if layout then
+						t_wipe(data.layouts)
+
+						data.layouts[addon:GetActiveLayoutName()] = layout
+					end
+				end
+
 				C.db.profiles[newName] = data
 			end
 
 			return true, data
+		elseif dataType == "layout" then
+			local _, newLayout = next(data.layouts)
+			if newLayout then
+				local curLayout = C.db.profile.layouts[addon:GetActiveLayoutName()]
+				for k in next, curLayout do
+					t_wipe(curLayout[k])
+				end
+
+				addon:CopyTable(newLayout, C.db.profile.layouts[addon:GetActiveLayoutName()])
+				addon:UpdateLayoutSettings()
+			end
+
+			return true, data
 		end
+	end
+
+	function addon:ParseImportString(data)
+		return data:match(IMPORT_PATTERN)
 	end
 end
 
@@ -137,21 +203,41 @@ do
 
 			t_insert(frame.Panels, panel)
 
+			local settingsContainer = CreateFrame("Frame", nil, panel)
+			settingsContainer:SetClipsChildren(true)
+			settingsContainer:SetPoint("BOTTOMLEFT", 2, 26)
+			settingsContainer:SetPoint("BOTTOMRIGHT", -5, 26)
+			settingsContainer:SetHeight(0.0001)
+			panel.SettingsContainer = settingsContainer
+
 			local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "InputScrollFrameTemplate")
 			scrollFrame:SetPoint("TOPLEFT", 11, -9)
-			scrollFrame:SetPoint("BOTTOMRIGHT", -10, 55)
+			scrollFrame:SetPoint("BOTTOMRIGHT", settingsContainer, "TOPRIGHT", -6, 6)
 			panel.ScrollFrame = scrollFrame
 
 			scrollFrame.EditBox:SetMaxLetters(4096)
 			scrollFrame.EditBox:SetWidth(scrollFrame:GetWidth() - 18)
 			scrollFrame.EditBox:SetScript("OnTextChanged", function(self)
 				cachedString = s_trim(self:GetText())
-				isStringBad = cachedString == ""
+
+				self.Instructions:SetShown(cachedString == "")
+
+				local dataType = addon:ParseImportString(cachedString)
+
+				isStringBad = dataType == nil
+
+				panel.SettingsContainer:SetHeight(dataType == "profile" and 24 or 0.0001)
 
 				panel.ImportButton:SetEnabled(not isNameBad and not isStringBad)
 			end)
 
 			scrollFrame.CharCount:Hide()
+
+			scrollFrame.EditBox.Instructions:ClearAllPoints()
+			scrollFrame.EditBox.Instructions:SetPoint("TOPLEFT", 0, 0)
+			scrollFrame.EditBox.Instructions:SetPoint("TOPRIGHT", -24, 0)
+			scrollFrame.EditBox.Instructions:SetHeight(128)
+			scrollFrame.EditBox.Instructions:SetText(L["IMPORT_INSTRUCTIONS"])
 
 			scrollFrame.ScrollBar:SetHideIfUnscrollable(false)
 			scrollFrame.ScrollBar:SetHideTrackIfThumbExceedsTrack(true)
@@ -159,8 +245,8 @@ do
 			scrollFrame.ScrollBar:SetPoint("BOTTOMLEFT", scrollFrame, "BOTTOMRIGHT", -12, 2)
 			scrollFrame.ScrollBar:Show()
 
-			local newButton = CreateFrame("Frame", nil, panel, "ResizeCheckButtonTemplate")
-			newButton:SetPoint("BOTTOMLEFT", 2, 22)
+			local newButton = CreateFrame("Frame", nil, settingsContainer, "ResizeCheckButtonTemplate")
+			newButton:SetPoint("BOTTOMLEFT", 2, -4)
 			newButton:SetLabelText(_G.NEW)
 			newButton:SetCallback(function(isChecked)
 				panel.NameEditBox:SetEnabled(isChecked)
@@ -182,10 +268,10 @@ do
 			newButton.disabledLabelFont = "GameFontDisable"
 			newButton:UpdateLabelFont()
 
-			local nameEditBox = CreateFrame("EditBox", nil, panel, "InputBoxTemplate")
+			local nameEditBox = CreateFrame("EditBox", nil, settingsContainer, "InputBoxTemplate")
 			nameEditBox:SetHeight(24)
 			nameEditBox:SetPoint("LEFT", newButton, "LEFT", 96, 1)
-			nameEditBox:SetPoint("RIGHT", panel, "RIGHT", -5, 0)
+			nameEditBox:SetPoint("RIGHT", settingsContainer, "RIGHT", 0, 0)
 			nameEditBox:SetAutoFocus(false)
 			nameEditBox:SetMaxLetters(24)
 			nameEditBox:SetScript("OnTextChanged", function(self)
@@ -232,11 +318,11 @@ do
 			importButton:SetText(L["IMPORT"])
 			importButton:SetScript("OnClick", function()
 				if cachedString ~= "" then
-					local newName = nameEditBox:GetText()
-					local isOK = addon:Import(cachedString, newButton.Button:GetChecked(), newName)
+					local newName = panel.NameEditBox:GetText()
+					local isOK = addon:Import(cachedString, panel.NewButton.Button:GetChecked(), newName)
 					if isOK then
-						scrollFrame.EditBox:SetText("")
-						nameEditBox:RefreshIcon(newName)
+						panel.ScrollFrame.EditBox:SetText("")
+						panel.NameEditBox:RefreshIcon(newName)
 
 						LibStub("AceConfigDialog-3.0"):SelectGroup(addonName, "profiles")
 
@@ -262,10 +348,7 @@ do
 			-- hardcode it because of classic vs retail diffs
 			frame.Tabs[1] = tab
 
-			-- classic specific adjustments
-			if GetClientDisplayExpansionLevel() < 3 then
-				scrollFrame:SetPoint("BOTTOMRIGHT", -12, 59)
-
+			if addon.GAMEVERSION.Vanilla or addon.GAMEVERSION.BurningCrusade then
 				scrollFrame.EditBox:SetWidth(scrollFrame:GetWidth() - 26)
 
 				scrollFrame.ScrollBar:ClearAllPoints()
@@ -276,12 +359,18 @@ do
 				scrollBarBG:SetPoint("TOPLEFT", 3, -3)
 				scrollBarBG:SetPoint("BOTTOMRIGHT", 0, 3)
 
-				newButton:SetPoint("BOTTOMLEFT", 2, 26)
+				newButton:SetPoint("BOTTOMLEFT", 2, -2)
 
-				nameEditBox:SetPoint("RIGHT", panel, "RIGHT", -7, 0)
+				nameEditBox:SetPoint("RIGHT", settingsContainer, "RIGHT", -2, 0)
 
 				importButton:SetPoint("BOTTOMLEFT", 4, 6)
-				importButton:SetPoint("BOTTOMRIGHT", -4, 6)
+				importButton:SetPoint("BOTTOMRIGHT", -6, 2)
+			elseif addon.GAMEVERSION.Forever then
+				scrollFrame:SetPoint("BOTTOMRIGHT", settingsContainer, "TOPRIGHT", -8, 6)
+
+				scrollFrame.EditBox:SetWidth(scrollFrame:GetWidth() - 26)
+
+				nameEditBox:SetPoint("RIGHT", settingsContainer, "RIGHT", -2, 0)
 
 				importButton:SetPoint("BOTTOMRIGHT", -6, 2)
 			end
@@ -290,13 +379,14 @@ do
 		-- export
 		do
 			local cachedString = ""
+			local exportMode = "profile"
 
 			local panel = CreateFrame("Frame", "$parentPanel2", frame)
 			panel:SetPoint("TOPLEFT", 5, -22)
 			panel:SetPoint("BOTTOMRIGHT", 0, 4)
 			panel:SetScript("OnShow", function()
 				-- always regen it, maybe they changed profiles
-				cachedString = addon:Export("profile")
+				cachedString = addon:Export(exportMode)
 
 				panel.ScrollFrame.EditBox:SetText(cachedString or "")
 				panel.ScrollFrame.EditBox:SetFocus()
@@ -305,8 +395,30 @@ do
 
 			t_insert(frame.Panels, panel)
 
+			local function getExportMode(mode)
+				return mode == exportMode
+			end
+
+			local function setExportMode(mode)
+				exportMode = mode
+
+				cachedString = addon:Export(exportMode)
+
+				panel.ScrollFrame.EditBox:SetText(cachedString or "")
+				panel.ScrollFrame.EditBox:SetFocus()
+			end
+
+			local dropdown = CreateFrame("DropdownButton", nil, panel, "WowStyle1DropdownTemplate")
+			dropdown:SetPoint("TOPRIGHT", -6, -4)
+			dropdown:SetWidth(256)
+			dropdown:SetupMenu(function(_, rootDescription)
+				rootDescription:CreateRadio(L["PROFILE_AND_LAYOUT"], getExportMode, setExportMode, "profile")
+				rootDescription:CreateRadio(L["LAYOUT"], getExportMode, setExportMode, "layout")
+			end)
+
 			local scrollFrame = CreateFrame("ScrollFrame", nil, panel, "InputScrollFrameTemplate")
-			scrollFrame:SetPoint("TOPLEFT", 11, -9)
+			scrollFrame:SetPoint("TOP", dropdown, "BOTTOM", 0, -8)
+			scrollFrame:SetPoint("LEFT", 11, 0)
 			scrollFrame:SetPoint("BOTTOMRIGHT", -10, 8)
 			panel.ScrollFrame = scrollFrame
 
@@ -343,8 +455,7 @@ do
 			-- hardcode it because of classic vs retail diffs
 			frame.Tabs[2] = tab
 
-			-- classic specific adjustments
-			if GetClientDisplayExpansionLevel() < 3 then
+			if addon.GAMEVERSION.Vanilla or addon.GAMEVERSION.BurningCrusade then
 				scrollFrame:SetPoint("BOTTOMRIGHT", -12, 12)
 
 				scrollFrame.EditBox:SetWidth(scrollFrame:GetWidth() - 26)
@@ -356,14 +467,19 @@ do
 				local scrollBarBG = scrollFrame.ScrollBar:GetRegions()
 				scrollBarBG:SetPoint("TOPLEFT", 3, -3)
 				scrollBarBG:SetPoint("BOTTOMRIGHT", 0, 3)
+			elseif addon.GAMEVERSION.Forever then
+				dropdown:SetPoint("TOPRIGHT", -8, -4)
+
+				scrollFrame:SetPoint("BOTTOMRIGHT", -12, 8)
+
+				scrollFrame.EditBox:SetWidth(scrollFrame:GetWidth() - 20)
 			end
 		end
 
 		PanelTemplates_SetNumTabs(frame, 2)
 		PanelTemplates_SetTab(frame, 1)
 
-		-- classic specific adjustments
-		if GetClientDisplayExpansionLevel() < 3 then
+		if addon.GAMEVERSION.Vanilla or addon.GAMEVERSION.BurningCrusade then
 			frame.Bg:SetPoint("BOTTOMRIGHT", -2, 6)
 			frame.NineSlice.RightEdge:SetPointsOffset(1, 0)
 
@@ -378,5 +494,8 @@ do
 	function addon:OpenImportExport()
 		LSMinimapImportExport:Show()
 		LSMinimapImportExport.Panels[1]:Show()
+		LSMinimapImportExport.Panels[2]:Hide()
+
+		PanelTemplates_SetTab(LSMinimapImportExport, 1)
 	end
 end

@@ -8,7 +8,9 @@ local pairs = _G.pairs
 local pcall = _G.pcall
 local s_format = _G.string.format
 local setmetatable = _G.setmetatable
+local t_contains = _G.table.contains
 local t_insert = _G.table.insert
+local t_removevalue = _G.table.removevalue
 local type = _G.type
 
 -- Mine
@@ -76,7 +78,7 @@ do
 			dispatcher:RegisterEvent(event)
 		end
 
-		if not tContains(registeredEvents[event], func) then
+		if not t_contains(registeredEvents[event], func) then
 			t_insert(registeredEvents[event], func)
 		end
 	end
@@ -84,7 +86,7 @@ do
 	function addon:UnregisterEvent(event, func)
 		local funcs = registeredEvents[event]
 		if funcs then
-			tDeleteItem(funcs, func)
+			t_removevalue(funcs, func)
 
 			if #funcs == 0 then
 				dispatcher:UnregisterEvent(event)

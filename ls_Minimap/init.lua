@@ -12,7 +12,7 @@ addon.VER.string = C_AddOns.GetAddOnMetadata(addonName, "Version")
 addon.VER.number = tonumber(addon.VER.string:gsub("%D", ""), nil)
 
 local function updateCallback()
-	addon.Flag:Update()
+	addon.Banner:Update()
 
 	addon:UpdateLayoutSettings()
 end
@@ -86,6 +86,6 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 	end
 
 	addon:RegisterEvent("PLAYER_LOGIN", function()
-		addon.Flag:Update()
+		addon.Banner:Update()
 	end)
 end)

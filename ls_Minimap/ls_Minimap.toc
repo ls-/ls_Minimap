@@ -1,4 +1,4 @@
-## Interface: 120107
+## Interface: 16001, 120107
 ## Author: lightspark
 ## Version: 120107.01
 ## Title: LS: |cffff8243Minimap|r
@@ -23,9 +23,9 @@ embeds\AceConfig-3.0\AceConfig-3.0.xml
 core\core.lua
 core\defaults.lua
 core\modernize.lua
+core\components\banner.lua
 core\components\coords.lua
 core\components\daytime.lua
-core\components\flag.lua
 core\components\minimap.lua
 core\changelog.lua
 core\config.lua

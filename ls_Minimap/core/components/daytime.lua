@@ -23,22 +23,22 @@ local function scrollTexture(t, delay, offset)
 	t.l = checkTexPoint(t.l, 64) + offset
 	t.r = checkTexPoint(t.r, 192) + offset
 
-	t:SetTexCoord(t.l, t.r, 40 / 128, 68 / 128) -- 64, 14
+	t:SetTexCoord(t.l, t.r, 39 / 128, 69 / 128) -- 64, 15
 
 	C_Timer.After(delay, function() scrollTexture(t, DELAY, STEP) end)
 end
 
 function addon.Daytime:Create()
-	local mask = MinimapCluster.ZoneTextButton.BorderTop:CreateMaskTexture()
-	mask:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\daytime-mask", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
-	mask:SetPoint("TOPRIGHT", -1, -1)
-	mask:SetPoint("BOTTOMLEFT", MinimapCluster.ZoneTextButton.BorderTop, "BOTTOMRIGHT", -65, 2)
+	local mask = MinimapCluster.ZoneTextButton:CreateMaskTexture()
+	mask:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\daytime-mask-forever.png", "CLAMPTOBLACKADDITIVE", "CLAMPTOBLACKADDITIVE")
+	mask:SetPoint("TOPRIGHT", -5, -4)
+	mask:SetPoint("BOTTOMLEFT", MinimapCluster.ZoneTextButton, "BOTTOMRIGHT", -69, 4)
 
-	local indicator = MinimapCluster.ZoneTextButton.BorderTop:CreateTexture(nil, "BACKGROUND", nil, 1)
+	local indicator = MinimapCluster.ZoneTextButton:CreateTexture(nil, "BACKGROUND", nil, 1)
 	indicator:SetTexture("Interface\\Minimap\\HumanUITile-TimeIndicator", true)
-	indicator:SetVertexColor(0.85, 0.85, 0.85, 1)
-	indicator:SetPoint("TOPRIGHT", -1, -1)
-	indicator:SetPoint("BOTTOMLEFT", MinimapCluster.ZoneTextButton.BorderTop, "BOTTOMRIGHT", -65, 2)
+	indicator:SetVertexColor(0.9, 0.9, 0.9, 1)
+	indicator:SetPoint("TOPRIGHT", -5, -4)
+	indicator:SetPoint("BOTTOMLEFT", MinimapCluster.ZoneTextButton, "BOTTOMRIGHT", -69, 4)
 	indicator:AddMaskTexture(mask)
 
 	local h, m = GetGameTime()

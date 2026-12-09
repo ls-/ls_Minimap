@@ -194,10 +194,15 @@ function addon.Minimap:Create()
 	local headerParent = CreateFrame("Frame", nil, MinimapCluster)
 	headerParent:SetFrameStrata(MinimapCluster:GetFrameStrata())
 	headerParent:SetFrameLevel(MinimapCluster:GetFrameLevel() + 1)
-	headerParent:SetHeight(23)
 	headerParent:SetPoint("LEFT", 14, 0)
 	headerParent:SetPoint("RIGHT", -14, 0)
 	MinimapCluster.HeaderParent = headerParent
+
+	if addon.GAMEVERSION.Forever then
+		headerParent:SetHeight(23)
+	else
+		headerParent:SetHeight(17)
+	end
 
 	-- local debughl = headerParent:CreateTexture(nil, "BACKGROUND")
 	-- debughl:SetAllPoints()
@@ -243,17 +248,19 @@ function addon.Minimap:Create()
 	hooksecurefunc(ExpansionLandingPageMinimapButton, "RefreshButton", addon.Minimap.UpdateLandingPagebutton)
 	hooksecurefunc(ExpansionLandingPageMinimapButton, "UpdateIconForGarrison", addon.Minimap.UpdateLandingPagebutton)
 
-	AddonCompartmentFrame:SetSize(23, 23)
-	AddonCompartmentFrame.AddTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
-	AddonCompartmentFrame.StateTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
+	if addon.GAMEVERSION.Forever then
+		AddonCompartmentFrame:SetSize(23, 23)
+		AddonCompartmentFrame.AddTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
+		AddonCompartmentFrame.StateTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
+
+		hooksecurefunc(AddonCompartmentFrame, "OnButtonStateChanged", function(self)
+			self.StateTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
+		end)
+	end
 
 	hooksecurefunc(AddonCompartmentFrame, "SetShown", function()
 		local config = addon:GetLayout()
 		addon.Minimap:UpdateLayout(config.size, config.shape)
-	end)
-
-	hooksecurefunc(AddonCompartmentFrame, "OnButtonStateChanged", function(self)
-		self.StateTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
 	end)
 
 	if MinimapCluster.ZoneTextButton.BorderTop then
@@ -265,14 +272,24 @@ function addon.Minimap:Create()
 		addon:ForceHide(MinimapCluster.DielFrame)
 	end
 
-	MinimapCluster.Tracking:SetSize(23, 23)
+	if addon.GAMEVERSION.Forever then
+		MinimapCluster.Tracking:SetSize(23, 23)
+	else
+		MinimapCluster.Tracking:SetSize(17, 17)
+	end
+
 	MinimapCluster.Tracking:ClearAllPoints()
 	MinimapCluster.Tracking:SetPoint("TOPLEFT", headerParent, "TOPLEFT", 0, 0)
 	-- MinimapCluster.Tracking.Button:SetSize(14, 14)
 	-- MinimapCluster.Tracking.Button:ClearAllPoints()
 	-- MinimapCluster.Tracking.Button:SetPoint("TOPLEFT", 1, -1)
 
-	MinimapCluster.ZoneTextButton:SetSize(0, 23)
+	if addon.GAMEVERSION.Forever then
+		MinimapCluster.ZoneTextButton:SetSize(0, 23)
+	else
+		MinimapCluster.ZoneTextButton:SetSize(0, 17)
+	end
+
 	MinimapCluster.ZoneTextButton:ClearAllPoints()
 
 	MinimapZoneText:SetSize(0, 0)
@@ -284,19 +301,19 @@ function addon.Minimap:Create()
 	MinimapZoneText:SetJustifyV("MIDDLE")
 
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_TimeManager", function()
-		-- TimeManagerClockButton:ClearAllPoints()
-		-- TimeManagerClockButton:SetPoint("TOPRIGHT", MinimapCluster.ZoneTextButton, "TOPRIGHT", -4, 0)
-
 		TimeManagerClockTicker:SetSize(0, 0)
 		TimeManagerClockTicker:ClearAllPoints()
-		TimeManagerClockTicker:SetPoint("TOPRIGHT", -4, 0)
-		TimeManagerClockTicker:SetPoint("BOTTOMLEFT", -4, 0)
+
 		TimeManagerClockTicker:SetFontObject("GameFontHighlight")
+		TimeManagerClockTicker:SetPoint("BOTTOMLEFT", -4, 0)
 		TimeManagerClockTicker:SetJustifyH("RIGHT")
 		TimeManagerClockTicker:SetJustifyV("MIDDLE")
 
-		-- GameTimeFrame:ClearAllPoints()
-		-- GameTimeFrame:SetPoint("LEFT", MinimapCluster.ZoneTextButton, "RIGHT", -3, 0)
+		if addon.GAMEVERSION.Forever then
+			TimeManagerClockTicker:SetPoint("TOPRIGHT", -4, 0)
+		else
+			TimeManagerClockTicker:SetPoint("TOPRIGHT", 0, 0)
+		end
 	end)
 
 	for _, obj in next, {
@@ -372,43 +389,61 @@ function addon.Minimap:UpdateLayout(size, shape)
 	AddonCompartmentFrame:ClearAllPoints()
 	AddonCompartmentFrame:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", 0, 0)
 
-	-- ! don't attach it to AddonCompartmentFrame
-	local offsetX = AddonCompartmentFrame:IsShown() and -22 or 0
 	GameTimeFrame:ClearAllPoints()
-	GameTimeFrame:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", offsetX, 0)
-
 	MinimapCluster.ZoneTextButton:ClearAllPoints()
-	MinimapCluster.ZoneTextButton:SetPoint("TOPLEFT", MinimapCluster.Tracking, "TOPRIGHT", -2, 0)
-	MinimapCluster.ZoneTextButton:SetPoint("TOPRIGHT", GameTimeFrame, "TOPLEFT", 2, 0)
-
 	MinimapCluster.DifficultyBanner:ClearAllPoints()
 	MinimapCluster.IndicatorFrame:ClearAllPoints()
 
-	if addon.HeaderUnderneath then
-		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, 4, true)
+	if addon.GAMEVERSION.Forever then
+		-- ! don't attach it to AddonCompartmentFrame
+		local offsetX = AddonCompartmentFrame:IsShown() and -22 or 0
+		GameTimeFrame:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", offsetX, 0)
 
-		MinimapCluster.HeaderParent:ClearPoint("TOP")
-		MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, -4)
+		MinimapCluster.ZoneTextButton:SetPoint("TOPLEFT", MinimapCluster.Tracking, "TOPRIGHT", -2, 0)
+		MinimapCluster.ZoneTextButton:SetPoint("TOPRIGHT", GameTimeFrame, "TOPLEFT", 2, 0)
+
+		if addon.HeaderUnderneath then
+			MinimapCluster.HeaderParent:ClearPoint("TOP")
+			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, -4)
+		else
+			MinimapCluster.HeaderParent:ClearPoint("BOTTOM")
+			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, 4)
+		end
+	else
+		local offsetX = AddonCompartmentFrame:IsShown() and -14 or 0
+		GameTimeFrame:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", offsetX, 0)
+
+		MinimapCluster.ZoneTextButton:SetPoint("TOPLEFT", MinimapCluster.Tracking, "TOPRIGHT", 1, 0)
+		MinimapCluster.ZoneTextButton:SetPoint("TOPRIGHT", GameTimeFrame, "TOPLEFT", -1, 0)
+
+		if addon.HeaderUnderneath then
+			MinimapCluster.HeaderParent:ClearPoint("TOP")
+			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 1)
+		else
+			MinimapCluster.HeaderParent:ClearPoint("BOTTOM")
+			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, -1)
+		end
+	end
+
+	if addon.HeaderUnderneath then
+		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, 4)
 
 		MinimapCluster.IndicatorFrame:SetPoint("BOTTOMLEFT", MinimapCluster.Tracking, "TOPLEFT", -1, 2)
 
 		if shape == "square" then
-			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", -20, -16)
+			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", 6, 8)
 		else
-			MinimapCluster.DifficultyBanner:SetPoint("BOTTOMRIGHT", MinimapCluster.HeaderParent, "BOTTOMRIGHT", 4, 18)
+			MinimapCluster.DifficultyBanner:SetPoint("BOTTOMRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", 4, -3)
 		end
 	else
-		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, -4, true)
-
-		MinimapCluster.HeaderParent:ClearPoint("BOTTOM")
-		MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, 4)
+		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, -4)
 
 		MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", MinimapCluster.Tracking, "BOTTOMLEFT", -1, -2)
 
 		if shape == "square" then
-			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", -4, -22)
+			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", 6, 8)
 		else
-			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", 4, -18)
+			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "BOTTOMRIGHT", 4, 4)
 		end
 	end
 

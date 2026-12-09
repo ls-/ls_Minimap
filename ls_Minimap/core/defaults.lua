@@ -77,7 +77,6 @@ D.global = {
 	settings = { -- used by expanders
 		coords = false,
 		mail = false,
-		addons = false,
 	},
 }
 
@@ -96,10 +95,6 @@ D.profile = {
 			mail = {
 				override_point = false,
 				point = {-106, 94},
-			},
-			addons = {
-				override_point = false,
-				point = {108, 94},
 			},
 		},
 	},

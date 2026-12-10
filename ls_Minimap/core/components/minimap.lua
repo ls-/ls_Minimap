@@ -256,6 +256,8 @@ function addon.Minimap:Create()
 		hooksecurefunc(AddonCompartmentFrame, "OnButtonStateChanged", function(self)
 			self.StateTexture:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\button-square.png")
 		end)
+	else
+		AddonCompartmentFrame:SetSize(17, 17)
 	end
 
 	hooksecurefunc(AddonCompartmentFrame, "SetShown", function()
@@ -263,7 +265,7 @@ function addon.Minimap:Create()
 		addon.Minimap:UpdateLayout(config.size, config.shape)
 	end)
 
-	if MinimapCluster.ZoneTextButton.BorderTop then
+	if addon.GAMEVERSION.Standard then
 		MinimapCluster.ZoneTextButton.BorderTop:SetSize(0, 0)
 		MinimapCluster.ZoneTextButton.BorderTop:SetAllPoints()
 	end
@@ -280,9 +282,6 @@ function addon.Minimap:Create()
 
 	MinimapCluster.Tracking:ClearAllPoints()
 	MinimapCluster.Tracking:SetPoint("TOPLEFT", headerParent, "TOPLEFT", 0, 0)
-	-- MinimapCluster.Tracking.Button:SetSize(14, 14)
-	-- MinimapCluster.Tracking.Button:ClearAllPoints()
-	-- MinimapCluster.Tracking.Button:SetPoint("TOPLEFT", 1, -1)
 
 	if addon.GAMEVERSION.Forever then
 		MinimapCluster.ZoneTextButton:SetSize(0, 23)
@@ -299,6 +298,14 @@ function addon.Minimap:Create()
 	MinimapZoneText:SetFontObject("GameFontHighlight")
 	MinimapZoneText:SetJustifyH("LEFT")
 	MinimapZoneText:SetJustifyV("MIDDLE")
+
+	if addon.GAMEVERSION.Standard then
+		GameTimeFrame:SetSize(17, 17)
+
+		GameTimeFrame.StateTexture:ClearAllPoints()
+		GameTimeFrame.StateTexture:SetPoint("TOPLEFT", 1, -1)
+		GameTimeFrame.StateTexture:SetPoint("BOTTOMRIGHT", 3, -1)
+	end
 
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_TimeManager", function()
 		TimeManagerClockTicker:SetSize(0, 0)
@@ -410,7 +417,8 @@ function addon.Minimap:UpdateLayout(size, shape)
 			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, 4)
 		end
 	else
-		local offsetX = AddonCompartmentFrame:IsShown() and -14 or 0
+		-- ! don't attach it to AddonCompartmentFrame
+		local offsetX = AddonCompartmentFrame:IsShown() and -18 or 0
 		GameTimeFrame:SetPoint("TOPRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", offsetX, 0)
 
 		MinimapCluster.ZoneTextButton:SetPoint("TOPLEFT", MinimapCluster.Tracking, "TOPRIGHT", 1, 0)

@@ -63,7 +63,7 @@ local S = {
 	},
 }
 
-local L = {
+local LP = {
 	[100] = {
 		["square"] = {"BOTTOMLEFT", Minimap, "BOTTOMLEFT", -2, -2},
 		["round"] = {"BOTTOMLEFT", Minimap, "BOTTOMLEFT", 2, 2},
@@ -83,7 +83,7 @@ addon.HeaderUnderneath = false
 addon.MinimapSize = S[100][2]
 addon.MinimapShape = "round"
 addon.MinimapClusterSize = S[100][1]
-addon.LandingPagePoint = L[100]["round"]
+addon.LandingPagePoint = LP[100]["round"]
 
 local minimap_proto = {}
 
@@ -203,10 +203,6 @@ function addon.Minimap:Create()
 	else
 		headerParent:SetHeight(17)
 	end
-
-	-- local debughl = headerParent:CreateTexture(nil, "BACKGROUND")
-	-- debughl:SetAllPoints()
-	-- debughl:SetColorTexture(0.1, 0.4, 0.1, 0.8)
 
 	MinimapCluster.DaytimeIndicator = addon.Daytime:Create()
 	MinimapCluster.DifficultyBanner = addon.Banner:Create()
@@ -378,7 +374,7 @@ function addon.Minimap:UpdateLayout(size, shape)
 	addon.MinimapShape = shape
 	addon.MinimapClusterSize = S[size][1]
 	addon.MinimapSize = S[size][2]
-	addon.LandingPagePoint = L[size][shape]
+	addon.LandingPagePoint = LP[size][shape]
 
 	LOCAL_FRAME.SetSize(MinimapCluster, addon.MinimapClusterSize, addon.MinimapClusterSize)
 

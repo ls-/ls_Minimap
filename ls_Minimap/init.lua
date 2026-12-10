@@ -18,6 +18,7 @@ local function updateCallback()
 end
 
 local function shutdownCallback()
+	C.db.global.version = addon.VER.number
 	C.db.profile.version = addon.VER.number
 end
 
@@ -52,6 +53,10 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 			for profile, data in next, LS_MINIMAP_GLOBAL_CONFIG.profiles do
 				addon:Modernize(data, profile, "profile")
 			end
+		end
+
+		if LS_MINIMAP_GLOBAL_CONFIG.global then
+			addon:Modernize(LS_MINIMAP_GLOBAL_CONFIG.global, "global", "global")
 		end
 	end
 

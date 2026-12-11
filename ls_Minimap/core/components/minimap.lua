@@ -50,15 +50,15 @@ local T = {
 
 local S = {
 	[100] = {
-		432 / 2 + 24,
+		432 / 2 + 20,
 		432 / 2 - 22,
 	},
 	[125] = {
-		532 / 2 + 24,
+		532 / 2 + 20,
 		532 / 2 - 22,
 	},
 	[150] = {
-		628 / 2 + 24,
+		628 / 2 + 20,
 		628 / 2 - 22,
 	},
 }
@@ -395,7 +395,6 @@ function addon.Minimap:UpdateLayout(size, shape)
 	GameTimeFrame:ClearAllPoints()
 	MinimapCluster.ZoneTextButton:ClearAllPoints()
 	MinimapCluster.DifficultyBanner:ClearAllPoints()
-	MinimapCluster.IndicatorFrame:ClearAllPoints()
 
 	if addon.GAMEVERSION.Forever then
 		-- ! don't attach it to AddonCompartmentFrame
@@ -407,10 +406,10 @@ function addon.Minimap:UpdateLayout(size, shape)
 
 		if addon.HeaderUnderneath then
 			MinimapCluster.HeaderParent:ClearPoint("TOP")
-			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, -4)
+			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 0)
 		else
 			MinimapCluster.HeaderParent:ClearPoint("BOTTOM")
-			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, 4)
+			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, 0)
 		end
 	else
 		-- ! don't attach it to AddonCompartmentFrame
@@ -422,17 +421,15 @@ function addon.Minimap:UpdateLayout(size, shape)
 
 		if addon.HeaderUnderneath then
 			MinimapCluster.HeaderParent:ClearPoint("TOP")
-			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 1)
+			MinimapCluster.HeaderParent:SetPoint("BOTTOM", MinimapCluster, "BOTTOM", 0, 3)
 		else
 			MinimapCluster.HeaderParent:ClearPoint("BOTTOM")
-			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, -1)
+			MinimapCluster.HeaderParent:SetPoint("TOP", MinimapCluster, "TOP", 0, -3)
 		end
 	end
 
 	if addon.HeaderUnderneath then
-		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, 4)
-
-		MinimapCluster.IndicatorFrame:SetPoint("BOTTOMLEFT", MinimapCluster.Tracking, "TOPLEFT", -1, 2)
+		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, 10)
 
 		if shape == "square" then
 			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", 6, 8)
@@ -440,9 +437,7 @@ function addon.Minimap:UpdateLayout(size, shape)
 			MinimapCluster.DifficultyBanner:SetPoint("BOTTOMRIGHT", MinimapCluster.HeaderParent, "TOPRIGHT", 4, -3)
 		end
 	else
-		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, -4)
-
-		MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", MinimapCluster.Tracking, "BOTTOMLEFT", -1, -2)
+		Minimap:SetPoint("CENTER", MinimapCluster, "CENTER", 0, -10)
 
 		if shape == "square" then
 			MinimapCluster.DifficultyBanner:SetPoint("TOPRIGHT", Minimap, "TOPRIGHT", 6, 8)
@@ -473,10 +468,23 @@ function addon.Minimap:UpdateMail()
 	if mail.override_point then
 		MinimapCluster.IndicatorFrame:SetPoint("CENTER", mail.point[1], mail.point[2])
 	else
-		if addon.HeaderUnderneath then
-			MinimapCluster.IndicatorFrame:SetPoint("BOTTOMRIGHT", MinimapCluster.Tracking, "TOPRIGHT")
+
+		if addon.GAMEVERSION.Forever then
+			if addon.MinimapShape == "square" then
+				MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", 0, 0)
+			elseif addon.HeaderUnderneath then
+				MinimapCluster.IndicatorFrame:SetPoint("BOTTOMLEFT", MinimapCluster.HeaderParent, "TOPLEFT", 0, 0)
+			else
+				MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", MinimapCluster.HeaderParent, "BOTTOMLEFT", 0, 0)
+			end
 		else
-			MinimapCluster.IndicatorFrame:SetPoint("TOPRIGHT", MinimapCluster.Tracking, "BOTTOMRIGHT")
+			if addon.MinimapShape == "square" then
+				MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", 2, -2)
+			elseif addon.HeaderUnderneath then
+				MinimapCluster.IndicatorFrame:SetPoint("BOTTOMLEFT", MinimapCluster.HeaderParent, "TOPLEFT", -1, 0)
+			else
+				MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", MinimapCluster.HeaderParent, "BOTTOMLEFT", -1, 0)
+			end
 		end
 	end
 end

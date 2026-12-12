@@ -607,5 +607,9 @@ do
 		}
 
 		LibStub("AceConfigDialog-3.0"):AddToBlizOptions(addonName, C.options.args.profiles.name, addon:GetBlizzCategory():GetID(), "profiles")
+
+		C.options.args.layouts = addon.LayoutManager:GetOptionsTable(200)
+
+		LibStub("AceConfigDialog-3.0"):AddToBlizOptions(addonName, C.options.args.layouts.name, addon:GetBlizzCategory():GetID(), "layouts")
 	end
 end

@@ -23,7 +23,7 @@ function addon:Modernize(data, name, key)
 		if data.version < 12010702 then
 			if data.layouts then
 				for _, layout in next, data.layouts do
-					layout.addon = nil
+					layout.addons = nil
 				end
 			end
 

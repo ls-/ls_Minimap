@@ -2,11 +2,11 @@
 
 Adventurers need a map to do it!
 
-![Imgur](https://imgur.com/4Cly6tU.png)
+![](./assets/preview.png)
 
 ## Download
 
-- [Curse](https://www.curseforge.com/wow/addons/ls-minimap)
+- [CurseForge](https://www.curseforge.com/wow/addons/ls-minimap)
 - [Wago](https://addons.wago.io/addons/ls-minimap)
 
 ## Options

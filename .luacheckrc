@@ -41,7 +41,6 @@ read_globals = {
 	"C_PvP",
 	"C_Timer",
 	"ColorMixin",
-	"Constants",
 	"CopyTable",
 	"CreateFrame",
 	"CreateVector2D",

@@ -12,12 +12,13 @@ addon.VER.string = C_AddOns.GetAddOnMetadata(addonName, "Version")
 addon.VER.number = tonumber(addon.VER.string:gsub("%D", ""), nil)
 
 local function updateCallback()
-	addon.Flag:Update()
+	addon.Banner:Update()
 
 	addon:UpdateLayoutSettings()
 end
 
 local function shutdownCallback()
+	C.db.global.version = addon.VER.number
 	C.db.profile.version = addon.VER.number
 end
 
@@ -53,6 +54,10 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 				addon:Modernize(data, profile, "profile")
 			end
 		end
+
+		if LS_MINIMAP_GLOBAL_CONFIG.global then
+			addon:Modernize(LS_MINIMAP_GLOBAL_CONFIG.global, "global", "global")
+		end
 	end
 
 	C.db = LibStub("AceDB-3.0"):New("LS_MINIMAP_GLOBAL_CONFIG", D, true)
@@ -86,6 +91,6 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 	end
 
 	addon:RegisterEvent("PLAYER_LOGIN", function()
-		addon.Flag:Update()
+		addon.Banner:Update()
 	end)
 end)

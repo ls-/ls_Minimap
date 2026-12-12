@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local C, D, L = addon.C, addon.D, addon.L
+local C, D, L, LEM = addon.C, addon.D, addon.L, addon.LibEditMode
 
 -- Lua
 local _G = getfenv(0)
@@ -9,8 +9,6 @@ local next = _G.next
 local s_format = _G.string.format
 
 -- Mine
-local LEM = LibStub("LibEditMode-ls", true) or LibStub("LibEditMode")
-
 -- move these elsehwere
 local CL_LINK = "https://github.com/ls-/ls_Minimap/blob/master/CHANGELOG.md"
 local CURSE_LINK = "https://www.curseforge.com/wow/addons/ls-minimap"
@@ -102,7 +100,6 @@ function addon:CreateEditModeConfig()
 		local layout = C.db.profile.layouts[layoutName]
 
 		addon.Minimap:UpdateLayout(layout.size, layout.shape)
-		addon.Minimap:UpdateAddonCompartment()
 		addon.Minimap:UpdateMail()
 
 		Minimap:UpdateBorderColor()
@@ -113,25 +110,10 @@ function addon:CreateEditModeConfig()
 	end
 
 	function addon:UpdateLayoutSettings()
-		layoutCallback(LEM:GetActiveLayoutName())
+		layoutCallback(addon:GetActiveLayoutName())
 	end
+
 	LEM:RegisterCallback("layout", layoutCallback)
-
-	LEM:RegisterCallback("create", function(newLayoutName, _, sourceLayoutName)
-		if sourceLayoutName then
-			addon:CopyTable(C.db.profile.layouts[sourceLayoutName], C.db.profile.layouts[newLayoutName])
-		end
-	end)
-
-	LEM:RegisterCallback("delete", function(oldLayoutName)
-		C.db.profile.layouts[oldLayoutName] = nil
-	end)
-
-	LEM:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
-		addon:CopyTable(C.db.profile.layouts[oldLayoutName], C.db.profile.layouts[newLayoutName])
-
-		C.db.profile.layouts[oldLayoutName] = nil
-	end)
 
 	LEM:AddSystemSettings(Enum.EditModeSystem.Minimap, {
 		{
@@ -416,96 +398,6 @@ function addon:CreateEditModeConfig()
 				C.db.global.settings.mail = value
 			end,
 		},
-		{
-			name = _G.ADDONS,
-			kind = LEM.SettingType.Divider,
-			-- hideLabel = true,
-			hidden = function()
-				return not C.db.global.settings.addons
-			end,
-		},
-		{
-			name = _G.ENABLE,
-			kind = LEM.SettingType.Checkbox,
-			hidden = function()
-				return not C.db.global.settings.addons
-			end,
-			default = D.profile.layouts["*"].addons.override_point,
-			get = function(layoutName)
-				return C.db.profile.layouts[layoutName].addons.override_point
-			end,
-			set = function(layoutName, value)
-				if C.db.profile.layouts[layoutName].addons.override_point ~= value then
-					C.db.profile.layouts[layoutName].addons.override_point = value
-
-					addon.Minimap:UpdateAddonCompartment()
-				end
-			end,
-		},
-		{
-			name = L["X_OFFSET"],
-			desc = L["DEFAULT_VALUE"]:format(D.profile.layouts["*"].addons.point[1]),
-			kind = LEM.SettingType.Slider,
-			hidden = function()
-				return not C.db.global.settings.addons
-			end,
-			disabled = function(layoutName)
-				return not C.db.profile.layouts[layoutName].addons.override_point
-			end,
-			default = D.profile.layouts["*"].addons.point[1],
-			get = function(layoutName)
-				return C.db.profile.layouts[layoutName].addons.point[1]
-			end,
-			set = function(layoutName, value)
-				if C.db.profile.layouts[layoutName].addons.point[1] ~= value then
-					C.db.profile.layouts[layoutName].addons.point[1] = value
-
-					addon.Minimap:UpdateAddonCompartment()
-				end
-			end,
-			minValue = -192,
-			maxValue = 192,
-			valueStep = 1,
-		},
-		{
-			name = L["Y_OFFSET"],
-			desc = L["DEFAULT_VALUE"]:format(D.profile.layouts["*"].addons.point[2]),
-			kind = LEM.SettingType.Slider,
-			hidden = function()
-				return not C.db.global.settings.addons
-			end,
-			disabled = function(layoutName)
-				return not C.db.profile.layouts[layoutName].addons.override_point
-			end,
-			default = D.profile.layouts["*"].addons.point[2],
-			get = function(layoutName)
-				return C.db.profile.layouts[layoutName].addons.point[2]
-			end,
-			set = function(layoutName, value)
-				if C.db.profile.layouts[layoutName].addons.point[2] ~= value then
-					C.db.profile.layouts[layoutName].addons.point[2] = value
-
-					addon.Minimap:UpdateAddonCompartment()
-				end
-			end,
-			minValue = -192,
-			maxValue = 192,
-			valueStep = 1,
-		},
-		{
-			name = "DNT AddOns Settings Expander",
-			kind = LEM.SettingType.Expander,
-			expandedLabel = L["COLLAPSE_OPTIONS"],
-			collapsedLabel = _G.ADDONS,
-			appendArrow = true,
-			default = D.global.settings.addons,
-			get = function()
-				return C.db.global.settings.addons
-			end,
-			set = function(_, value)
-				C.db.global.settings.addons = value
-			end,
-		},
 	})
 end
 
@@ -715,5 +607,9 @@ do
 		}
 
 		LibStub("AceConfigDialog-3.0"):AddToBlizOptions(addonName, C.options.args.profiles.name, addon:GetBlizzCategory():GetID(), "profiles")
+
+		C.options.args.layouts = addon.LayoutManager:GetOptionsTable(200)
+
+		LibStub("AceConfigDialog-3.0"):AddToBlizOptions(addonName, C.options.args.layouts.name, addon:GetBlizzCategory():GetID(), "layouts")
 	end
 end

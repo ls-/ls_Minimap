@@ -8,12 +8,41 @@ local pairs = _G.pairs
 local pcall = _G.pcall
 local s_format = _G.string.format
 local setmetatable = _G.setmetatable
+local t_contains = _G.table.contains
 local t_insert = _G.table.insert
+local t_removevalue = _G.table.removevalue
 local type = _G.type
 
 -- Mine
 local C, D, L = {}, {}, {}
 addon.C, addon.D, addon.L = C, D, L
+
+------------
+-- CONSTS --
+------------
+
+do
+	local _, _, _, toc = GetBuildInfo()
+	addon.GAMEVERSION = {
+		[         "Vanilla"] = toc < 16000,
+		[         "Forever"] = toc >= 16000 and toc < 20000,
+		[  "BurningCrusade"] = toc >= 20000 and toc < 30000,
+		[           "Wrath"] = toc >= 30000 and toc < 40000,
+		[   "TitanReforged"] = toc >= 38000 and toc < 40000,
+		[       "Cataclysm"] = toc >= 40000 and toc < 50000,
+		[           "Mists"] = toc >= 50000 and toc < 60000,
+		[        "Warlords"] = toc >= 60000 and toc < 70000,
+		[          "Legion"] = toc >= 70000 and toc < 80000,
+		["BattleForAzeroth"] = toc >= 80000 and toc < 90000,
+		[     "Shadowlands"] = toc >= 90000 and toc < 100000,
+		[    "Dragonflight"] = toc >= 100000 and toc < 110000,
+		[       "WarWithin"] = toc >= 110000 and toc < 120000,
+		[        "Midnight"] = toc >= 120000 and toc < 130000,
+		[       "LastTitan"] = toc >= 130000 and toc < 140000,
+		-- keep retail as its own entry
+		[        "Standard"] = toc >= 120000,
+	}
+end
 
 ------------
 -- EVENTS --
@@ -49,7 +78,7 @@ do
 			dispatcher:RegisterEvent(event)
 		end
 
-		if not tContains(registeredEvents[event], func) then
+		if not t_contains(registeredEvents[event], func) then
 			t_insert(registeredEvents[event], func)
 		end
 	end
@@ -57,7 +86,7 @@ do
 	function addon:UnregisterEvent(event, func)
 		local funcs = registeredEvents[event]
 		if funcs then
-			tDeleteItem(funcs, func)
+			t_removevalue(funcs, func)
 
 			if #funcs == 0 then
 				dispatcher:UnregisterEvent(event)

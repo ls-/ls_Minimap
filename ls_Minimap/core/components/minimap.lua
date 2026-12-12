@@ -304,18 +304,22 @@ function addon.Minimap:Create()
 	end
 
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_TimeManager", function()
-		TimeManagerClockTicker:SetSize(0, 0)
-		TimeManagerClockTicker:ClearAllPoints()
+		TimeManagerClockButton:SetSize(0, 0)
+		TimeManagerClockButton:ClearAllPoints()
+		TimeManagerClockButton:SetHitRectInsets(0, 0, 0, 0)
+		TimeManagerClockButton:SetPoint("TOPRIGHT", MinimapCluster.ZoneTextButton, "TOPRIGHT", 0, 0)
+		TimeManagerClockButton:SetPoint("BOTTOMLEFT", MinimapCluster.ZoneTextButton, "BOTTOMRIGHT", -40, 0)
 
 		TimeManagerClockTicker:SetFontObject("GameFontHighlight")
-		TimeManagerClockTicker:SetPoint("BOTTOMLEFT", -4, 0)
+		TimeManagerClockTicker:SetSize(0, 0)
+		TimeManagerClockTicker:ClearAllPoints()
 		TimeManagerClockTicker:SetJustifyH("RIGHT")
 		TimeManagerClockTicker:SetJustifyV("MIDDLE")
 
 		if addon.GAMEVERSION.Forever then
-			TimeManagerClockTicker:SetPoint("TOPRIGHT", -4, 0)
+			TimeManagerClockTicker:SetPoint("RIGHT", -6, 0)
 		else
-			TimeManagerClockTicker:SetPoint("TOPRIGHT", 0, 0)
+			TimeManagerClockTicker:SetPoint("RIGHT", -4, 0)
 		end
 	end)
 

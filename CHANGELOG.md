@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## Version 120107.02
+
+- Added WoW Forever support.
+- Added the layout data manager. Can be found in Options > AddOns > LS: Minimap > Layouts.
+- Integrated the addon compartment button into the header, thus removed the addon compartment position overrides.
+- Completely overhauled the difficulty flag. All new design. It now supports guild colours for guild groups, otherwise
+  faction colours are used.
+
 ## Version 120107.01
 
 - Added 12.1.7 support.

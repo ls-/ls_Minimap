@@ -76,6 +76,7 @@ read_globals = {
 	"ScrollUtil",
 	"Settings",
 	"SettingsPanel",
+	"TimeManagerClockButton",
 	"TimeManagerClockTicker",
 	"UIParent",
 	"UISpecialFrames",

@@ -30,13 +30,13 @@ function addon:Modernize(data, name, key)
 			data.version = 12010702
 		end
 	elseif key == "global" then
-		--> 120107.02
-		if not data.version then
+		--> 120107.03
+		if data.version < 12010703 then
 			if data.settings then
-				data.settings.addon = nil
+				data.settings.addons = nil
 			end
 
-			data.version = 12010702
+			data.version = 12010703
 		end
 	end
 end

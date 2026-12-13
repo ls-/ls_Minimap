@@ -328,6 +328,7 @@ function addon.Minimap:Create()
 			Minimap.ZoomOut,
 			Minimap.ZoomHitArea,
 			MinimapBackdrop.StaticOverlayTexture,
+			MinimapCluster.MinimapContainer.PlayerCoords,
 	} do
 		addon:ForceHide(obj)
 	end

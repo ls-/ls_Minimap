@@ -219,6 +219,8 @@ function addon:CreateEditModeConfig()
 				if C.db.profile.layouts[layoutName].coords.enabled ~= value then
 					C.db.profile.layouts[layoutName].coords.enabled = value
 
+					SetCVar("minimapShowPlayerCoords", value and 1 or 0)
+
 					addon.Coords:Enable(value)
 				end
 			end,
@@ -399,6 +401,15 @@ function addon:CreateEditModeConfig()
 			end,
 		},
 	})
+
+	CVarCallbackRegistry:RegisterCallback("minimapShowPlayerCoords", function(...)
+		local isEnabled = GetCVarBool("minimapShowPlayerCoords")
+
+		local config = addon:GetLayout()
+		config.coords.enabled = isEnabled
+
+		addon.Coords:Enable(isEnabled)
+	end, self)
 end
 
 do

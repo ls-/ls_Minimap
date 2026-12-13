@@ -4,6 +4,7 @@ local C, D, L, LEM = addon.C, addon.D, addon.L, addon.LibEditMode
 -- Lua
 local _G = getfenv(0)
 local next = _G.next
+local tonumber = _G.tonumber
 
 -- Mine
 do
@@ -82,7 +83,7 @@ D.profile = {
 			border_color = false,
 			auto_zoom = 5,
 			coords = {
-				enabled = false,
+				enabled = tonumber(GetCVarDefault("minimapShowPlayerCoords")) == 1 and true or false,
 				background = true,
 				point = {0, -150},
 			},

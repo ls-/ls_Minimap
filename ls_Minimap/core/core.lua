@@ -123,6 +123,10 @@ do
 			object:SetAttribute("statehidden", true)
 		end
 
+		if object.GetScript and object:GetScript("OnUpdate") then
+			object:SetScript("OnUpdate", nil)
+		end
+
 		if object.SetUserPlaced then
 			pcall(object.SetUserPlaced, object, true)
 			pcall(object.SetDontSavePosition, object, true)

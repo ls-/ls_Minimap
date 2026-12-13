@@ -44,7 +44,7 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 	-- nuke the size slider
 	for i, setting in next, EditModeSettingDisplayInfoManager.systemSettingDisplayInfo[Enum.EditModeSystem.Minimap] do
 		if setting.setting == Enum.EditModeMinimapSetting.Size then
-			EditModeSettingDisplayInfoManager.systemSettingDisplayInfo[Enum.EditModeSystem.Minimap][i] = nil
+			addon:PurgeKey(EditModeSettingDisplayInfoManager.systemSettingDisplayInfo[Enum.EditModeSystem.Minimap], i)
 		end
 	end
 

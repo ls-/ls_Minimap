@@ -236,6 +236,5 @@ function addon:PurgeKey(t, k)
 		end
 
 		c = c + 1
-		print(c)
 	until issecurevariable(t, k)
 end

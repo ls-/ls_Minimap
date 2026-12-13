@@ -113,7 +113,7 @@ do
 	end
 
 	function minimap_proto:UpdateBorderColor()
-		if addon:GetLayout().border_color then
+		if addon:GetConfig().border_color then
 			self:SetSmoothVertexColor((C.db.global.colors.zone[ZONE_TYPE_TO_COLOR[C_PvP.GetZonePVPInfo() or "contested"]]):GetRGB())
 		else
 			self:SetSmoothVertexColor(C.db.global.colors.none:GetRGB())
@@ -218,7 +218,7 @@ function addon.Minimap:Create()
 			zoomer:Cancel()
 		end
 
-		local auto_zoom = addon:GetLayout().auto_zoom
+		local auto_zoom = addon:GetConfig().auto_zoom
 		if level ~= 0 and auto_zoom ~= 0 then
 			zoomer = C_Timer.NewTimer(auto_zoom, resetZoom)
 		end
@@ -227,7 +227,7 @@ function addon.Minimap:Create()
 	hooksecurefunc(MinimapCluster, "SetHeaderUnderneath", function(_, isUnderneath)
 		addon.HeaderUnderneath = isUnderneath
 
-		local config = addon:GetLayout()
+		local config = addon:GetConfig()
 		addon.Minimap:UpdateLayout(config.size, config.shape)
 	end)
 
@@ -237,7 +237,7 @@ function addon.Minimap:Create()
 		MinimapCompassTexture:SetTexture(0)
 		MinimapCompassTextureUnderlay:SetTexture(0)
 
-		local config = addon:GetLayout()
+		local config = addon:GetConfig()
 		addon.Minimap:UpdateLayout(config.size, config.shape)
 	end)
 
@@ -257,7 +257,7 @@ function addon.Minimap:Create()
 	end
 
 	hooksecurefunc(AddonCompartmentFrame, "SetShown", function()
-		local config = addon:GetLayout()
+		local config = addon:GetConfig()
 		addon.Minimap:UpdateLayout(config.size, config.shape)
 	end)
 
@@ -465,7 +465,7 @@ function addon.Minimap:UpdateLandingPagebutton()
 end
 
 function addon.Minimap:UpdateMail()
-	local mail = addon:GetLayout().mail
+	local mail = addon:GetConfig().mail
 
 	MinimapCluster.IndicatorFrame:SetFrameLevel(Minimap:GetFrameLevel() + 1)
 	MinimapCluster.IndicatorFrame:ClearAllPoints()

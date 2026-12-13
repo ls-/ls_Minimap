@@ -38,12 +38,8 @@ LEM:RegisterCallback("rename", function(oldLayoutName, newLayoutName)
 	C.db.profile.layouts[oldLayoutName] = nil
 end)
 
-function addon:GetLayout()
+function addon:GetConfig()
 	return C.db.profile.layouts[addon:GetActiveLayoutName()]
-end
-
-function addon:GetDefaultLayout()
-	return D.profile.layouts["*"]
 end
 
 local function rgb(...)

@@ -405,7 +405,7 @@ function addon:CreateEditModeConfig()
 	CVarCallbackRegistry:RegisterCallback("minimapShowPlayerCoords", function(...)
 		local isEnabled = GetCVarBool("minimapShowPlayerCoords")
 
-		local config = addon:GetLayout()
+		local config = addon:GetConfig()
 		config.coords.enabled = isEnabled
 
 		addon.Coords:Enable(isEnabled)

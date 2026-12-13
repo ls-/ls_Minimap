@@ -3,6 +3,7 @@ local _, addon = ...
 -- Lua
 local _G = getfenv(0)
 local error = _G.error
+local issecurevariable = _G.issecurevariable
 local next= _G.next
 local pairs = _G.pairs
 local pcall = _G.pcall
@@ -120,6 +121,10 @@ do
 		if object.UnregisterAllEvents then
 			object:UnregisterAllEvents()
 			object:SetAttribute("statehidden", true)
+		end
+
+		if object.GetScript and object:GetScript("OnUpdate") then
+			object:SetScript("OnUpdate", nil)
 		end
 
 		if object.SetUserPlaced then

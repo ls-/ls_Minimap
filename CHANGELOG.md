@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 120107.03
+
+- Linked up Blizz and my minimap coords options.
+- Fixed an issue where the "Icon Scale" option was hidden from the default settings.
+
 ## Version 120107.02
 
 - Added WoW Forever support.

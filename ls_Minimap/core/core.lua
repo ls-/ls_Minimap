@@ -225,16 +225,3 @@ function addon:DiffTable(dest, src, blocker)
 		end
 	end
 end
-
-function addon:PurgeKey(t, k)
-	t[k] = nil
-
-	local c = 42
-	repeat
-		if t[c] == nil then
-			t[c] = nil
-		end
-
-		c = c + 1
-	until issecurevariable(t, k)
-end

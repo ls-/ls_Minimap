@@ -1,5 +1,5 @@
 local addonName, addon = ...
-local C, D, L = addon.C, addon.D, addon.L
+local C, D, L, LEM = addon.C, addon.D, addon.L, addon.LibEditMode
 
 -- Lua
 local _G = getfenv(0)
@@ -41,12 +41,8 @@ addon:RegisterEvent("ADDON_LOADED", function(arg1)
 
 	C_EditMode.SaveLayouts(info)
 
-	-- nuke the size slider
-	for i, setting in next, EditModeSettingDisplayInfoManager.systemSettingDisplayInfo[Enum.EditModeSystem.Minimap] do
-		if setting.setting == Enum.EditModeMinimapSetting.Size then
-			addon:PurgeKey(EditModeSettingDisplayInfoManager.systemSettingDisplayInfo[Enum.EditModeSystem.Minimap], i)
-		end
-	end
+	-- nuke the size slider, move it elsewhere?
+	LEM:RemoveDefaultSystemSettings(Enum.EditModeSystem.Minimap, {Enum.EditModeMinimapSetting.Size})
 
 	if LS_MINIMAP_GLOBAL_CONFIG then
 		if LS_MINIMAP_GLOBAL_CONFIG.profiles then

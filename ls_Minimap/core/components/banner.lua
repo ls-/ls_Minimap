@@ -102,7 +102,6 @@ function banner_proto:UpdateTextures()
 	end
 end
 
-
 function banner_proto:Update()
 	self.instanceName = nil
 	self.difficultyID = nil

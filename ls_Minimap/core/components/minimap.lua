@@ -473,7 +473,6 @@ function addon.Minimap:UpdateMail()
 	if mail.override_point then
 		MinimapCluster.IndicatorFrame:SetPoint("CENTER", mail.point[1], mail.point[2])
 	else
-
 		if addon.GAMEVERSION.Forever then
 			if addon.MinimapShape == "square" then
 				MinimapCluster.IndicatorFrame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", 0, 0)

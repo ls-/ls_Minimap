@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 120107.04
+
+- Fixed an issue where the addon would throw an error if you entered Edit Mode while in combat.
+
 ## Version 120107.03
 
 - Linked up Blizz and my minimap coords options.

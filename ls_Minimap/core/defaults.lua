@@ -78,6 +78,9 @@ D.profile = {
 			shape = "square", -- "round", "square"
 			border_color = false,
 			auto_zoom = 5,
+			banner = {
+				tooltip = false,
+			},
 			coords = {
 				enabled = tonumber(GetCVarDefault("minimapShowPlayerCoords")) == 1 and true or false,
 				background = true,

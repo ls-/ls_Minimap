@@ -6,6 +6,6 @@ local _G = getfenv(0)
 
 -- Mine
 addon.CHANGELOG = [[
-- Linked up Blizz and my minimap coords options.
-- Fixed an issue where the "Icon Scale" option was hidden from the default settings.
+- Added missing support for difficulty banners in PvP.
+- Added an option to show a tooltip with detailed difficulty info. Disabled by default.
 ]]

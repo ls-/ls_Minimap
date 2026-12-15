@@ -24,6 +24,7 @@ local function scenarioIsDelve()
 end
 
 local DIFFICULTY_NAMES = {
+	[34] = _G.GDAPI_REALMTYPE_PVP,
 	[208] = _G.DELVE_LABEL,
 }
 
@@ -125,6 +126,20 @@ function banner_proto:Update()
 			self.Icon:SetAtlas("ui-hud-minimap-guildbanner-mythic-large")
 		end
 
+		self:Show()
+	elseif instanceType == "arena" or instanceType == "pvp" then
+		self.instanceName = instanceName
+		self.difficultyID = difficultyID
+		self.difficultyName = getDifficultyName(difficultyID)
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
+
+		local faction = UnitFactionGroup("player")
+		if faction == "Neutral" then
+			faction = "Alliance"
+		end
+
+		self.Icon:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\icon-pvp-" .. faction .. ".png")
 		self:Show()
 	elseif instanceType == "raid" or instanceType == "party" then
 		local _, _, isHeroic, isChallengeMode, displayHeroic, displayMythic, _, isLFR = GetDifficultyInfo(difficultyID)

@@ -204,7 +204,12 @@ function addon.Minimap:Create()
 		headerParent:SetHeight(17)
 	end
 
-	MinimapCluster.DaytimeIndicator = addon.Daytime:Create()
+	if addon.GAMEVERSION.Forever then
+		MinimapCluster.DaytimeIndicator = addon.Daytime:Create(MinimapCluster.ZoneTextButton)
+	else
+		MinimapCluster.DaytimeIndicator = addon.Daytime:Create(MinimapCluster.ZoneTextButton.BorderTop)
+	end
+
 	MinimapCluster.DifficultyBanner = addon.Banner:Create()
 	MinimapCluster.Coords = addon.Coords:Create()
 

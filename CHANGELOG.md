@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## Version 120107.05
+
+- Added missing support for difficulty banners in PvP.
+- Added an option to show a tooltip with detailed difficulty info. Disabled by default.
+
 ## Version 120107.04
 
 - Fixed an issue where the addon would throw an error if you entered Edit Mode while in combat.

@@ -198,6 +198,25 @@ function addon:CreateEditModeConfig()
 			valueStep = 1,
 		},
 		{
+			name = _G.LFG_LIST_DIFFICULTY,
+			kind = LEM.SettingType.Divider,
+		},
+		{
+			name = L["TOOLTIP"],
+			kind = LEM.SettingType.Checkbox,
+			default = D.profile.layouts["*"].banner.tooltip,
+			get = function(layoutName)
+				return C.db.profile.layouts[layoutName].banner.tooltip
+			end,
+			set = function(layoutName, value)
+				if C.db.profile.layouts[layoutName].banner.tooltip ~= value then
+					C.db.profile.layouts[layoutName].banner.tooltip = value
+
+					addon.Banner:UpdateTooltip()
+				end
+			end,
+		},
+		{
 			name = L["COORDS"],
 			kind = LEM.SettingType.Divider,
 			-- hideLabel = true,

@@ -6,11 +6,12 @@ addon.Banner = {}
 local _G = getfenv(0)
 
 -- Mine
--- local GUILD_ACHIEVEMENTS_ELIGIBLE = _G.GUILD_ACHIEVEMENTS_ELIGIBLE:gsub("(%%.-[sd])", "|cffffffff%1|r")
+local GUILD_ACHIEVEMENTS_ELIGIBLE = _G.GUILD_ACHIEVEMENTS_ELIGIBLE:gsub("(%%.-[sd])", "|cffffffff%1|r")
 local NEIGHBORHOOD = _G.HOUSEFINDER_NEIGHBORHOOD_LABEL:gsub("[:：]", "")
 
 local EVENTS = {
 	"GROUP_ROSTER_UPDATE",
+	"GUILD_PARTY_STATE_UPDATED",
 	"INSTANCE_GROUP_SIZE_CHANGED",
 	"PARTY_MEMBER_DISABLE",
 	"PARTY_MEMBER_ENABLE",
@@ -24,6 +25,7 @@ local function scenarioIsDelve()
 end
 
 local DIFFICULTY_NAMES = {
+	[34] = _G.GDAPI_REALMTYPE_PVP,
 	[208] = _G.DELVE_LABEL,
 }
 
@@ -47,7 +49,7 @@ local banner_proto = {}
 
 local deferredUpdate, timer
 
-function banner_proto:OnEvent()
+function banner_proto:OnEvent(event)
 	if not deferredUpdate then
 		-- it's static, so avoid creating it again and again
 		deferredUpdate = function()
@@ -57,34 +59,38 @@ function banner_proto:OnEvent()
 		end
 	end
 
+	if event ~= "GUILD_PARTY_STATE_UPDATED" then
+		if IsInGuild() then
+			RequestGuildPartyState()
+		end
+	end
+
 	if not timer then
 		-- depending on the kind of an instance you enter it can fire 5+ times
 		timer = C_Timer.NewTimer(1, deferredUpdate)
 	end
 end
 
--- I'll leave them here in case I want to re-add them
--- function banner_proto:OnEnter()
--- 	if self.difficultyID and self.difficultyName then
+function banner_proto:OnEnter()
+	if self.difficultyID and self.difficultyName then
 
--- 		GameTooltip:SetOwner(self, "ANCHOR_NONE")
--- 		GameTooltip:SetPoint("TOPRIGHT", self, "CENTER", -2, -2)
--- 		GameTooltip:SetText(self.instanceName, 1, 1, 1)
--- 		GameTooltip:AddLine(self.difficultyName)
+		GameTooltip:SetOwner(self, "ANCHOR_NONE")
+		GameTooltip:SetPoint("TOPRIGHT", self, "CENTER", -2, -2)
+		GameTooltip:SetText(self.instanceName, 1, 1, 1)
+		GameTooltip:AddLine(self.difficultyName)
 
--- 		local inGroup, _, numGuildRequired = InGuildParty()
--- 		if inGroup then
--- 			GameTooltip:AddLine(" ")
--- 			GameTooltip:AddLine(GUILD_ACHIEVEMENTS_ELIGIBLE:format(numGuildRequired, self.maxPlayers, GetGuildInfo("player")), nil, nil, nil, true)
--- 		end
+		if self.isGuildGroup then
+			GameTooltip:AddLine(" ")
+			GameTooltip:AddLine(GUILD_ACHIEVEMENTS_ELIGIBLE:format(self.numGuildRequired, self.curPlayerCap, GetGuildInfo("player")), nil, nil, nil, true)
+		end
 
--- 		GameTooltip:Show()
--- 	end
--- end
+		GameTooltip:Show()
+	end
+end
 
--- function banner_proto:OnLeave()
--- 	GameTooltip:Hide()
--- end
+function banner_proto:OnLeave()
+	GameTooltip:Hide()
+end
 
 function banner_proto:UpdateTextures()
 	local faction = UnitFactionGroup("player")
@@ -106,7 +112,9 @@ function banner_proto:Update()
 	self.instanceName = nil
 	self.difficultyID = nil
 	self.difficultyName = nil
-	self.maxPlayers = nil
+	self.isGuildGroup = nil
+	self.curPlayerCap = nil
+	self.maxPlayerCap = nil
 	self:Hide()
 
 	local instanceName, instanceType, difficultyID, _, maxPlayers, _, _, _, instanceGroupSize, _, hasWorldTier = GetInstanceInfo()
@@ -117,7 +125,8 @@ function banner_proto:Update()
 		self.instanceName = instanceName
 		self.difficultyID = id
 		self.difficultyName = difficultyName
-		self.maxPlayers = maxPlayers
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
 
 		if id == Enum.WorldTierDifficulty.Heroic then
 			self.Icon:SetAtlas("ui-hud-minimap-guildbanner-heroic-large")
@@ -126,13 +135,28 @@ function banner_proto:Update()
 		end
 
 		self:Show()
+	elseif instanceType == "arena" or instanceType == "pvp" then
+		self.instanceName = instanceName
+		self.difficultyID = difficultyID
+		self.difficultyName = getDifficultyName(difficultyID)
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
+
+		local faction = UnitFactionGroup("player")
+		if faction == "Neutral" then
+			faction = "Alliance"
+		end
+
+		self.Icon:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\icon-pvp-" .. faction .. ".png")
+		self:Show()
 	elseif instanceType == "raid" or instanceType == "party" then
 		local _, _, isHeroic, isChallengeMode, displayHeroic, displayMythic, _, isLFR = GetDifficultyInfo(difficultyID)
 
 		self.instanceName = instanceName
 		self.difficultyID = difficultyID
 		self.difficultyName = getDifficultyName(difficultyID)
-		self.maxPlayers = maxPlayers
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
 
 		if isChallengeMode then
 			self.Icon:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\icon-challenge.png")
@@ -155,7 +179,8 @@ function banner_proto:Update()
 		self.instanceName = instanceName
 		self.difficultyID = difficultyID
 		self.difficultyName = getDifficultyName(difficultyID)
-		self.maxPlayers = maxPlayers
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
 
 		if displayMythic then
 			self.Icon:SetAtlas("ui-hud-minimap-guildbanner-mythic-large")
@@ -170,7 +195,8 @@ function banner_proto:Update()
 		self.instanceName = instanceName
 		self.difficultyID = difficultyID
 		self.difficultyName = NEIGHBORHOOD
-		self.maxPlayers = maxPlayers
+		self.maxPlayerCap = maxPlayers
+		self.curPlayerCap = instanceGroupSize
 
 		self.Icon:SetTexture("Interface\\AddOns\\ls_Minimap\\assets\\icon-house.png")
 		self:Show()
@@ -183,7 +209,18 @@ function banner_proto:Update()
 			self.Text:SetText(instanceGroupSize)
 		end
 
-		if InGuildParty() then
+		local isGuildGroup, _, numGuildRequired = InGuildParty()
+		if isGuildGroup then
+			-- hacks from blizz code
+			if instanceType == "arena" then
+				self.maxPlayerCap = numGuildRequired
+			elseif instanceType == "party" and maxPlayers == 5 then
+				numGuildRequired = 4
+			end
+
+			self.isGuildGroup = isGuildGroup
+			self.numGuildRequired = numGuildRequired
+
 			local tabardInfo = C_GuildInfo.GetGuildTabardInfo("player")
 
 			self.Flag:SetVertexColor(tabardInfo.backgroundColor:GetRGB())
@@ -247,6 +284,20 @@ function addon.Banner:Create()
 	return banner
 end
 
+function addon.Banner:UpdateTooltip()
+	local config = addon:GetConfig().banner
+
+	if config.tooltip then
+		MinimapCluster.DifficultyBanner:SetScript("OnEnter", MinimapCluster.DifficultyBanner.OnEnter)
+		MinimapCluster.DifficultyBanner:SetScript("OnLeave", MinimapCluster.DifficultyBanner.OnLeave)
+	else
+		MinimapCluster.DifficultyBanner:SetScript("OnEnter", nil)
+		MinimapCluster.DifficultyBanner:SetScript("OnLeave", nil)
+	end
+end
+
 function addon.Banner:Update()
+	self:UpdateTooltip()
+
 	MinimapCluster.DifficultyBanner:Update()
 end

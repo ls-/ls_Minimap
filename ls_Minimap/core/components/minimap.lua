@@ -212,6 +212,7 @@ function addon.Minimap:Create()
 
 	MinimapCluster.DifficultyBanner = addon.Banner:Create()
 	MinimapCluster.Coords = addon.Coords:Create()
+	MinimapCluster.WidgetContainer = addon.WidgetContainer:Create()
 
 	local zoomer
 	local function resetZoom()

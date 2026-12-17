@@ -90,6 +90,15 @@ D.profile = {
 				override_point = false,
 				point = {-106, 94},
 			},
+			widget_container = {
+				enabled = true,
+				point = {
+					point = "TOPRIGHT",
+					x = -44,
+					y = -48,
+					precision = 1,
+				}
+			}
 		},
 	},
 }

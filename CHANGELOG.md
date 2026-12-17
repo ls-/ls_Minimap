@@ -1,5 +1,9 @@
 # CHANGELOG
 
+## Version 120107.06
+
+- Added an option to override the position of minimap widgets like capture bars. Available in Edit Mode.
+
 ## Version 120107.05
 
 - Added missing support for difficulty banners in PvP.

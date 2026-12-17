@@ -1,6 +1,6 @@
 ## Interface: 16001, 120107
 ## Author: lightspark
-## Version: 120107.05
+## Version: 120107.06
 ## Title: LS: |cffff8243Minimap|r
 ## Notes: Adventurers need a map to do it!
 ## IconTexture: Interface\AddOns\ls_Minimap\assets\logo-64
@@ -27,6 +27,7 @@ core\components\banner.lua
 core\components\coords.lua
 core\components\daytime.lua
 core\components\minimap.lua
+core\components\widgetcontainer.lua
 core\changelog.lua
 core\config.lua
 core\ie.lua

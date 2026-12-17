@@ -84,24 +84,24 @@ function addon.Coords:Create()
 
 	coords:SetSize(coordsText:GetUnboundedStringWidth() + 10, coordsText:GetStringHeight() + 8)
 
-	return coords
-end
-
-function addon.Coords:Enable(areEnabled)
-	MinimapCluster.Coords:SetShown(areEnabled)
-end
-
-function addon.Coords:EnableBackground(isEnabled)
-	if isEnabled then
-		MinimapCluster.Coords:SetBackdropColor(0, 0, 0, 0.6)
-		MinimapCluster.Coords:SetBackdropBorderColor(0, 0, 0, 0.6)
-	else
-		MinimapCluster.Coords:SetBackdropColor(0, 0, 0, 0)
-		MinimapCluster.Coords:SetBackdropBorderColor(0, 0, 0, 0)
+	function self:SetEnabled(areEnabled)
+		coords:SetShown(areEnabled)
 	end
-end
 
-function addon.Coords:SetPoint(x, y)
-	MinimapCluster.Coords:ClearAllPoints()
-	MinimapCluster.Coords:SetPoint("CENTER", x, y)
+	function self:SetBackgroundEnabled(isEnabled)
+		if isEnabled then
+			coords:SetBackdropColor(0, 0, 0, 0.6)
+			coords:SetBackdropBorderColor(0, 0, 0, 0.6)
+		else
+			coords:SetBackdropColor(0, 0, 0, 0)
+			coords:SetBackdropBorderColor(0, 0, 0, 0)
+		end
+	end
+
+	function self:SetPoint(x, y)
+		coords:ClearAllPoints()
+		coords:SetPoint("CENTER", x, y)
+	end
+
+	return coords
 end

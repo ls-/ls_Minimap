@@ -104,8 +104,8 @@ function addon:CreateEditModeConfig()
 
 		Minimap:UpdateBorderColor()
 
-		addon.Coords:Enable(layout.coords.enabled)
-		addon.Coords:EnableBackground(layout.coords.background)
+		addon.Coords:SetEnabled(layout.coords.enabled)
+		addon.Coords:SetBackgroundEnabled(layout.coords.background)
 		addon.Coords:SetPoint(layout.coords.point[1], layout.coords.point[2])
 
 		addon.Banner:SetTooltipEnabled(layout.banner.tooltip)
@@ -242,7 +242,7 @@ function addon:CreateEditModeConfig()
 
 					SetCVar("minimapShowPlayerCoords", value and 1 or 0)
 
-					addon.Coords:Enable(value)
+					addon.Coords:SetEnabled(value)
 				end
 			end,
 		},
@@ -263,7 +263,7 @@ function addon:CreateEditModeConfig()
 				if C.db.profile.layouts[layoutName].coords.background ~= value then
 					C.db.profile.layouts[layoutName].coords.background = value
 
-					addon.Coords:EnableBackground(value)
+					addon.Coords:SetBackgroundEnabled(value)
 				end
 			end,
 		},
@@ -423,13 +423,13 @@ function addon:CreateEditModeConfig()
 		},
 	})
 
-	CVarCallbackRegistry:RegisterCallback("minimapShowPlayerCoords", function(...)
+	CVarCallbackRegistry:RegisterCallback("minimapShowPlayerCoords", function()
 		local isEnabled = GetCVarBool("minimapShowPlayerCoords")
 
 		local config = addon:GetConfig()
 		config.coords.enabled = isEnabled
 
-		addon.Coords:Enable(isEnabled)
+		addon.Coords:SetEnabled(isEnabled)
 	end, self)
 end
 

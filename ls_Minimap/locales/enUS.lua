@@ -33,6 +33,7 @@ L["LAYOUTS"] = "Layouts"
 L["LAYOUTS_DESC"] = [=[Here you can reset, copy, and delete the settings tied to your Edit Mode layouts.
 Please note, all of this data is stored in your current profile.]=]
 L["LINK_COPY_SUCCESS"] = "Link Copied to Clipboard"
+L["MINIMAP_WIDGETS"] = "Minimap Widgets"
 L["PROFILE_AND_LAYOUT"] = "Profile & Layout"
 L["RESET_LAYOUT"] = "Reset |cffffffff\"%s\"|r"
 L["RESET_LAYOUT_DESC"] = "Reset the settings of the current layout to their defaults."

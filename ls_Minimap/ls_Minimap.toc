@@ -27,6 +27,7 @@ core\components\banner.lua
 core\components\coords.lua
 core\components\daytime.lua
 core\components\minimap.lua
+core\components\widgetcontainer.lua
 core\changelog.lua
 core\config.lua
 core\ie.lua

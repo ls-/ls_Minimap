@@ -109,6 +109,8 @@ function addon:CreateEditModeConfig()
 		addon.Coords:SetPoint(layout.coords.point[1], layout.coords.point[2])
 
 		addon.Banner:SetTooltipEnabled(layout.banner.tooltip)
+
+		addon.WidgetContainer:SetEnabled(layout.widget_container.enabled)
 	end
 
 	function addon:UpdateLayoutSettings()
@@ -176,6 +178,21 @@ function addon:CreateEditModeConfig()
 					C.db.profile.layouts[layoutName].border_color = value
 
 					Minimap:UpdateBorderColor()
+				end
+			end,
+		},
+		{
+			name = L["MINIMAP_WIDGETS"],
+			kind = LEM.SettingType.Checkbox,
+			default = D.profile.layouts["*"].widget_container.enabled,
+			get = function(layoutName)
+				return C.db.profile.layouts[layoutName].widget_container.enabled
+			end,
+			set = function(layoutName, value)
+				if C.db.profile.layouts[layoutName].widget_container.enabled ~= value then
+					C.db.profile.layouts[layoutName].widget_container.enabled = value
+
+					addon.WidgetContainer:SetEnabled(value)
 				end
 			end,
 		},

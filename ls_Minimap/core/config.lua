@@ -107,6 +107,8 @@ function addon:CreateEditModeConfig()
 		addon.Coords:Enable(layout.coords.enabled)
 		addon.Coords:EnableBackground(layout.coords.background)
 		addon.Coords:SetPoint(layout.coords.point[1], layout.coords.point[2])
+
+		addon.Banner:SetTooltipEnabled(layout.banner.tooltip)
 	end
 
 	function addon:UpdateLayoutSettings()
@@ -212,7 +214,7 @@ function addon:CreateEditModeConfig()
 				if C.db.profile.layouts[layoutName].banner.tooltip ~= value then
 					C.db.profile.layouts[layoutName].banner.tooltip = value
 
-					addon.Banner:UpdateTooltip()
+					addon.Banner:SetTooltipEnabled(value)
 				end
 			end,
 		},

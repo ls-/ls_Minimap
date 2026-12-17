@@ -281,23 +281,19 @@ function addon.Banner:Create()
 
 	FrameUtil.RegisterFrameForEvents(banner, EVENTS)
 
-	return banner
-end
-
-function addon.Banner:UpdateTooltip()
-	local config = addon:GetConfig().banner
-
-	if config.tooltip then
-		MinimapCluster.DifficultyBanner:SetScript("OnEnter", MinimapCluster.DifficultyBanner.OnEnter)
-		MinimapCluster.DifficultyBanner:SetScript("OnLeave", MinimapCluster.DifficultyBanner.OnLeave)
-	else
-		MinimapCluster.DifficultyBanner:SetScript("OnEnter", nil)
-		MinimapCluster.DifficultyBanner:SetScript("OnLeave", nil)
+	function self:SetTooltipEnabled(isEnabled)
+		if isEnabled then
+			banner:SetScript("OnEnter", banner.OnEnter)
+			banner:SetScript("OnLeave", banner.OnLeave)
+		else
+			banner:SetScript("OnEnter", nil)
+			banner:SetScript("OnLeave", nil)
+		end
 	end
-end
 
-function addon.Banner:Update()
-	self:UpdateTooltip()
+	function self:Update()
+		banner:Update()
+	end
 
-	MinimapCluster.DifficultyBanner:Update()
+	return banner
 end
